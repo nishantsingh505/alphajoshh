@@ -1,0 +1,46 @@
+{%- comment -%}
+  Renders the 480p MP4 <source> element (or smallest available MP4 fallback) for a Shopify video object.
+
+  @param {object} video - Shopify video object with `.sources`.
+{%- endcomment -%}
+{% liquid
+  assign best_480_source = nil
+  assign best_480_size = 0
+  assign smallest_mp4_source = nil
+  assign smallest_mp4_size = 99999
+
+  for source in video.sources
+    if source.mime_type == 'video/mp4' or source.format == 'mp4'
+      if source.width < source.height
+        assign short_side = source.width
+      else
+        assign short_side = source.height
+      endif
+
+      if short_side > 0
+        if short_side <= 500 and short_side > best_480_size
+          assign best_480_source = source
+          assign best_480_size = short_side
+        endif
+
+        if short_side < smallest_mp4_size
+          assign smallest_mp4_source = source
+          assign smallest_mp4_size = short_side
+        endif
+      endif
+    endif
+  endfor
+
+  if best_480_source != blank
+    assign selected_source = best_480_source
+  else
+    assign selected_source = smallest_mp4_source
+  endif
+%}
+{%- if selected_source != blank -%}
+  <source src="{{ selected_source.url }}" type="{{ selected_source.mime_type }}">
+{%- else -%}
+  {%- for source in video.sources -%}
+    <source src="{{ source.url }}" type="{{ source.mime_type }}">
+  {%- endfor -%}
+{%- endif -%}

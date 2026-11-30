@@ -32,6 +32,7 @@
         "show_top_trust_strip": false,
         "top_trust_subheading": "Trusted by",
         "top_trust_heading": "10 Lakhs+ Happy Men",
+        "top_trust_avatars": "{{ product.metafields.custom.banner_strip.value }}",
         "show_floating_badges": true,
         "badge_1_text": "Discreet Packaging",
         "badge_2_text": "100% Ayurvedic & Pure",

@@ -399,10 +399,10 @@
     box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
   }
 
-  /* Mobile Specific Layout (2.2 Cards Visible Carousel) */
+  /* Mobile Specific Layout */
   @media screen and (max-width: 768px) {
     .reels-container {
-      padding: 0 16px;
+      padding: 0 12px;
     }
 
     .reels-header {
@@ -425,48 +425,48 @@
     }
 
     .reels-scroller {
-      gap: 12px;
+      gap: 14px;
       padding-bottom: 10px;
     }
 
     .reels-item {
-      flex: 0 0 160px;
-      width: 160px;
-      min-width: 160px;
-      max-width: 160px;
+      flex: 0 0 190px;
+      width: 190px;
+      min-width: 190px;
+      max-width: 190px;
     }
 
     .reels-media-wrapper {
-      border-radius: 14px;
-      padding-bottom: 148%;
+      border-radius: 16px;
+      padding-bottom: 155%;
     }
 
     .reels-product-card {
-      padding: 8px;
-      border-radius: 10px;
-      gap: 6px;
+      padding: 10px;
+      border-radius: 12px;
+      gap: 8px;
     }
 
     .reels-product-thumb {
-      width: 34px;
-      height: 34px;
-      border-radius: 6px;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
     }
 
     .reels-product-title {
-      font-size: 11px;
-      line-height: 1.2;
-      max-height: 26px;
+      font-size: 12.5px;
+      line-height: 1.25;
+      max-height: 32px;
     }
 
     .reels-product-price {
-      font-size: 10.5px;
+      font-size: 12px;
     }
 
     .reels-atc-btn {
-      padding: 7px 8px;
-      font-size: 10.5px;
-      border-radius: 6px;
+      padding: 9px 10px;
+      font-size: 12px;
+      border-radius: 8px;
     }
   }
 {% endstyle %}
@@ -506,12 +506,10 @@
                 muted 
                 preload="auto"
                 class="reels-media"
-                poster="{{ block.settings.video.preview_image | image_url: width: 600 }}"
+                poster="{{ block.settings.video.preview_image | image_url: width: 480 }}"
                 onclick="toggleReelAudio(this.parentElement.querySelector('.reels-mute-toggle'), event)"
               >
-                {% for source in block.settings.video.sources %}
-                  <source src="{{ source.url }}" type="{{ source.mime_type }}">
-                {% endfor %}
+                {% render 'video-480p-sources', video: block.settings.video %}
               </video>
             {% elsif block.settings.image != blank %}
               <a href="{{ product.url | default: block.settings.link | default: '/collections/all' }}">
@@ -577,6 +575,120 @@
     </div>
   </div>
 </div>
+
+{%- assign ticker_items = "FSSAI APPROVED,FREE SHIPPING,ISO CERTIFIED,100% NATURAL,100000+ HAPPY CUSTOMERS,CLINICALLY TESTED,COD AVAILABLE,DISCREET PACKAGING,AYURVEDIC FORMULA,DOCTOR RECOMMENDED" | split: "," -%}
+
+<div class="reels-ticker-strip">
+  <div class="reels-ticker-track">
+    <div class="reels-ticker-content" aria-hidden="true">
+      {% for item in ticker_items %}
+        <span class="reels-ticker-item">
+          <span class="reels-ticker-dot">✦</span>
+          {{ item }}
+        </span>
+      {% endfor %}
+      {% for item in ticker_items %}
+        <span class="reels-ticker-item">
+          <span class="reels-ticker-dot">✦</span>
+          {{ item }}
+        </span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .reels-ticker-strip {
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+    overflow: hidden;
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 11px 0;
+  }
+
+  .reels-ticker-strip::before,
+  .reels-ticker-strip::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 60px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .reels-ticker-strip::before {
+    left: 0;
+    background: linear-gradient(to right, #ffffff, transparent);
+  }
+
+  .reels-ticker-strip::after {
+    right: 0;
+    background: linear-gradient(to left, #ffffff, transparent);
+  }
+
+  .reels-ticker-track {
+    display: flex;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .reels-ticker-content {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    gap: 0;
+    animation: reelsTicker 28s linear infinite;
+    will-change: transform;
+  }
+
+  .reels-ticker-content:hover {
+    animation-play-state: paused;
+  }
+
+  .reels-ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 28px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #111827;
+    white-space: nowrap;
+    border-right: 1px solid #e5e7eb;
+  }
+
+  .reels-ticker-dot {
+    color: #111827;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  @keyframes reelsTicker {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  @media screen and (max-width: 768px) {
+    .reels-ticker-strip {
+      padding: 9px 0;
+    }
+
+    .reels-ticker-item {
+      font-size: 13px;
+      letter-spacing: 1px;
+      padding: 0 20px;
+    }
+  }
+</style>
 
 <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
 <script>

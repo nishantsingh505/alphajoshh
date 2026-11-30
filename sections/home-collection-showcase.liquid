@@ -18,11 +18,32 @@
         <div class="collection-showcase-card" {{ block.shopify_attributes }}>
           <a href="{{ target_link }}" class="card-media-wrapper" style="background-color: {{ section.settings.media_bg_color | default: '#ffffff' }};">
             {% if block.settings.image != blank %}
-              <img src="{{ block.settings.image | img_url: '800x800' }}" alt="{{ block.settings.title | default: product.title | escape }}" loading="lazy" class="showcase-img">
+              <img
+                src="{{ block.settings.image | image_url: width: 400 }}"
+                srcset="{{ block.settings.image | image_url: width: 400 }} 400w,
+                        {{ block.settings.image | image_url: width: 800 }} 800w"
+                sizes="(max-width: 600px) 400px, 800px"
+                width="800" height="800"
+                alt="{{ block.settings.title | default: product.title | escape }}"
+                loading="lazy" class="showcase-img">
             {% elsif product.featured_image != blank %}
-              <img src="{{ product.featured_image | img_url: '800x800' }}" alt="{{ product.title | escape }}" loading="lazy" class="showcase-img">
+              <img
+                src="{{ product.featured_image | image_url: width: 400 }}"
+                srcset="{{ product.featured_image | image_url: width: 400 }} 400w,
+                        {{ product.featured_image | image_url: width: 800 }} 800w"
+                sizes="(max-width: 600px) 400px, 800px"
+                width="800" height="800"
+                alt="{{ product.title | escape }}"
+                loading="lazy" class="showcase-img">
             {% elsif collection.featured_image != blank %}
-              <img src="{{ collection.featured_image | img_url: '800x800' }}" alt="{{ collection.title | escape }}" loading="lazy" class="showcase-img">
+              <img
+                src="{{ collection.featured_image | image_url: width: 400 }}"
+                srcset="{{ collection.featured_image | image_url: width: 400 }} 400w,
+                        {{ collection.featured_image | image_url: width: 800 }} 800w"
+                sizes="(max-width: 600px) 400px, 800px"
+                width="800" height="800"
+                alt="{{ collection.title | escape }}"
+                loading="lazy" class="showcase-img">
             {% else %}
               <div class="card-placeholder-media">✨ Collection</div>
             {% endif %}

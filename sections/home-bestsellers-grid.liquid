@@ -28,9 +28,23 @@
 
               <a href="{{ target_url }}" class="card-image-link">
                 {% if block.settings.custom_image != blank %}
-                  <img src="{{ block.settings.custom_image | img_url: '600x600' }}" alt="{{ product.title | default: block.settings.custom_title | escape }}" loading="lazy">
+                  <img
+                    src="{{ block.settings.custom_image | image_url: width: 600 }}"
+                    srcset="{{ block.settings.custom_image | image_url: width: 300 }} 300w,
+                            {{ block.settings.custom_image | image_url: width: 600 }} 600w"
+                    sizes="(max-width: 600px) 300px, 600px"
+                    width="600" height="600"
+                    alt="{{ product.title | default: block.settings.custom_title | escape }}"
+                    loading="lazy">
                 {% elsif product.featured_image != blank %}
-                  <img src="{{ product.featured_image | img_url: '600x600' }}" alt="{{ product.title | escape }}" loading="lazy">
+                  <img
+                    src="{{ product.featured_image | image_url: width: 600 }}"
+                    srcset="{{ product.featured_image | image_url: width: 300 }} 300w,
+                            {{ product.featured_image | image_url: width: 600 }} 600w"
+                    sizes="(max-width: 600px) 300px, 600px"
+                    width="600" height="600"
+                    alt="{{ product.title | escape }}"
+                    loading="lazy">
                 {% else %}
                   <div class="card-placeholder">🌿 Product</div>
                 {% endif %}
