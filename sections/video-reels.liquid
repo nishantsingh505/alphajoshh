@@ -264,6 +264,9 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    border: none;
+    padding: 0;
+    outline: none;
     transition: background 0.2s, transform 0.2s;
   }
 
@@ -487,24 +490,24 @@
         {% assign product = block.settings.product %}
         <div class="reels-item" {{ block.shopify_attributes }}>
           <div class="reels-media-wrapper">
-            <div class="reels-mute-toggle" onclick="toggleReelAudio(this, event)">
+            <button type="button" class="reels-mute-toggle" onclick="toggleReelAudio(this, event)" aria-label="Toggle Audio">
               <span class="mute-icon-muted">
                 <svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM19 12c0 3.12-1.86 5.8-4.5 6.97v2.02c3.75-1.28 6.5-4.81 6.5-8.99s-2.75-7.71-6.5-8.99v2.02C17.14 6.2 19 8.88 19 12zM3 9v6h4l5 5V4L7 9H3z"></path></svg>
               </span>
               <span class="mute-icon-unmuted">
                 <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"></path></svg>
               </span>
-            </div>
+            </button>
             
             {% if block.settings.video != blank %}
               <video 
                 playsinline 
                 webkit-playsinline
                 x5-playsinline
-                autoplay 
+                autoplay
                 loop 
                 muted 
-                preload="auto"
+                preload="metadata"
                 class="reels-media"
                 poster="{{ block.settings.video.preview_image | image_url: width: 480 }}"
                 onclick="toggleReelAudio(this.parentElement.querySelector('.reels-mute-toggle'), event)"
@@ -690,17 +693,20 @@
   }
 </style>
 
-<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
 <script>
   window.toggleReelAudio = (toggleElement, event) => {
-    event.preventDefault();
-    event.stopPropagation();
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
     const wrapper = toggleElement.closest('.reels-media-wrapper');
+    if (!wrapper) return;
     const video = wrapper.querySelector('video');
     if (!video) return;
 
     const isCurrentlyMuted = video.muted;
-    
+
+    // Keep all videos playing, but only unmute the clicked one
     document.querySelectorAll('.reels-media').forEach(v => {
       if (v !== video) {
         v.muted = true;
@@ -711,7 +717,8 @@
     video.muted = !isCurrentlyMuted;
     if (!video.muted) {
       wrapper.classList.add('video-unmuted');
-      video.play().catch(() => {});
+      const p = video.play();
+      if (p !== undefined) p.catch(() => {});
     } else {
       wrapper.classList.remove('video-unmuted');
     }
@@ -721,35 +728,64 @@
     const sectionEl = document.querySelector('.reels-section');
     if (!sectionEl) return;
 
-    const reelVideos = sectionEl.querySelectorAll('.reels-media-wrapper video');
-    
-    if ('IntersectionObserver' in window && reelVideos.length > 0) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          const video = entry.target;
-          if (entry.isIntersecting) {
-            video.muted = true;
-            const playPromise = video.play();
-            if (playPromise !== undefined) {
-              playPromise.catch(() => {});
-            }
-          } else {
-            video.pause();
-          }
-        });
-      }, { threshold: 0.2 });
+    const reelVideos = Array.from(sectionEl.querySelectorAll('.reels-media-wrapper video'));
+    if (reelVideos.length === 0) return;
 
-      reelVideos.forEach(video => {
-        video.muted = true;
-        video.setAttribute('playsinline', '');
-        video.setAttribute('webkit-playsinline', '');
-        observer.observe(video);
-      });
-    } else {
-      reelVideos.forEach(video => {
-        video.muted = true;
-        video.play().catch(() => {});
+    function safePlayAll() {
+      reelVideos.forEach(v => {
+        if (!v) return;
+        if (!v.closest('.reels-media-wrapper')?.classList.contains('video-unmuted')) {
+          v.muted = true;
+        }
+        v.defaultMuted = true;
+        v.setAttribute('playsinline', '');
+        v.setAttribute('webkit-playsinline', '');
+        v.setAttribute('x5-playsinline', '');
+
+        if (v.paused) {
+          const p = v.play();
+          if (p !== undefined) {
+            p.catch(() => {
+              // Retry on first interaction if blocked by device battery saver
+              const kickstart = () => {
+                if (!v.closest('.reels-media-wrapper')?.classList.contains('video-unmuted')) {
+                  v.muted = true;
+                }
+                v.play().catch(() => {});
+              };
+              window.addEventListener('touchstart', kickstart, { passive: true, once: true });
+              window.addEventListener('scroll', kickstart, { passive: true, once: true });
+              window.addEventListener('click', kickstart, { passive: true, once: true });
+            });
+          }
+        }
       });
     }
+
+    function pauseAll() {
+      reelVideos.forEach(v => {
+        if (!v.paused) v.pause();
+      });
+    }
+
+    // Play all videos when section is in view, pause when scrolled away
+    if ('IntersectionObserver' in window) {
+      const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            safePlayAll();
+          } else {
+            pauseAll();
+          }
+        });
+      }, { threshold: 0.05 });
+
+      sectionObserver.observe(sectionEl);
+    } else {
+      safePlayAll();
+    }
+
+    // Also attempt immediate playback
+    safePlayAll();
   });
 </script>

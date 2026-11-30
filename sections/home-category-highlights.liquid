@@ -50,18 +50,38 @@
 
                   <picture class="cat-full-card-picture">
                     {% if block.settings.card_image_mobile != blank %}
-                      <source media="(max-width: 768px)" srcset="{{ block.settings.card_image_mobile | image_url: width: 900 }}">
+                      <source
+                        media="(max-width: 768px)"
+                        srcset="{{ block.settings.card_image_mobile | image_url: width: 450 }} 450w,
+                                {{ block.settings.card_image_mobile | image_url: width: 700 }} 700w,
+                                {{ block.settings.card_image_mobile | image_url: width: 900 }} 900w"
+                        sizes="95vw">
                     {% endif %}
                     {% if block.settings.card_image_desktop != blank %}
-                      <img src="{{ block.settings.card_image_desktop | image_url: width: 1200 }}" 
-                           alt="{{ block.settings.title | default: 'Offer' | escape }}" 
+                      <img src="{{ block.settings.card_image_desktop | image_url: width: 650 }}"
+                           srcset="{{ block.settings.card_image_desktop | image_url: width: 450 }} 450w,
+                                   {{ block.settings.card_image_desktop | image_url: width: 650 }} 650w,
+                                   {{ block.settings.card_image_desktop | image_url: width: 900 }} 900w,
+                                   {{ block.settings.card_image_desktop | image_url: width: 1200 }} 1200w"
+                           sizes="(max-width: 768px) 95vw, 620px"
+                           width="{{ block.settings.card_image_desktop.width }}"
+                           height="{{ block.settings.card_image_desktop.height }}"
+                           alt="{{ block.settings.title | default: 'Offer' | escape }}"
                            class="cat-full-banner-img"
-                           loading="lazy">
+                           loading="lazy"
+                           decoding="async">
                     {% elsif block.settings.card_image_mobile != blank %}
-                      <img src="{{ block.settings.card_image_mobile | image_url: width: 900 }}" 
-                           alt="{{ block.settings.title | default: 'Offer' | escape }}" 
+                      <img src="{{ block.settings.card_image_mobile | image_url: width: 650 }}"
+                           srcset="{{ block.settings.card_image_mobile | image_url: width: 450 }} 450w,
+                                   {{ block.settings.card_image_mobile | image_url: width: 650 }} 650w,
+                                   {{ block.settings.card_image_mobile | image_url: width: 900 }} 900w"
+                           sizes="(max-width: 768px) 95vw, 620px"
+                           width="{{ block.settings.card_image_mobile.width }}"
+                           height="{{ block.settings.card_image_mobile.height }}"
+                           alt="{{ block.settings.title | default: 'Offer' | escape }}"
                            class="cat-full-banner-img"
-                           loading="lazy">
+                           loading="lazy"
+                           decoding="async">
                     {% endif %}
                   </picture>
 

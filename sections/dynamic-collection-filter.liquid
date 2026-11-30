@@ -350,7 +350,7 @@ Dynamic Collection Filter Section
             </form>
             <button
               type="button"
-              class="buy-btn shiprocket-buy-now">
+              class="buy-btn standard-buy-now">
               BUY NOW
             </button>
           </div>
@@ -443,11 +443,10 @@ document.querySelectorAll('.product-card').forEach(card => {
 });
 </script>
 <script>
-document.querySelectorAll('.shiprocket-buy-now').forEach(btn => {
+document.querySelectorAll('.standard-buy-now').forEach(btn => {
   btn.addEventListener('click', function () {
     const variantId = this.dataset.productId;
 
-    // Add to cart via AJAX
     fetch('/cart/add.js', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -458,12 +457,7 @@ document.querySelectorAll('.shiprocket-buy-now').forEach(btn => {
     })
     .then(res => res.json())
     .then(() => {
-      // Trigger Shiprocket popup (if Shiprocket script provides a function)
-      if (typeof window.ShiprocketCheckout !== 'undefined') {
-        window.ShiprocketCheckout.open(); // adjust based on Shiprocket script API
-      } else {
-        window.location.href = '/checkout';
-      }
+      window.location.href = '/checkout';
     });
   });
 });

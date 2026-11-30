@@ -50,24 +50,24 @@
           <div class="p-mission-visual">
             <div class="p-ambassador-box">
               <span class="p-ambassador-badge">Alpha Joshh</span>
-              <div class="p-ambassador-mute-toggle" onclick="toggleAmbassadorAudio(this, event)" aria-label="Toggle Sound">
+              <button type="button" class="p-ambassador-mute-toggle" onclick="toggleAmbassadorAudio(this, event)" aria-label="Toggle Sound">
                 <span class="p-mute-icon-muted">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM19 12c0 3.12-1.86 5.8-4.5 6.97v2.02c3.75-1.28 6.5-4.81 6.5-8.99s-2.75-7.71-6.5-8.99v2.02C17.14 6.2 19 8.88 19 12zM3 9v6h4l5 5V4L7 9H3z"></path></svg>
                 </span>
                 <span class="p-mute-icon-unmuted">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"></path></svg>
                 </span>
-              </div>
+              </button>
               {% if section.settings.featured_video != blank %}
                 <video 
                   class="p-ambassador-media" 
                   playsinline 
                   webkit-playsinline
                   x5-playsinline
-                  autoplay 
+                  autoplay
                   loop 
                   muted 
-                  preload="auto"
+                  preload="metadata"
                   poster="{{ section.settings.featured_video.preview_image | image_url: width: 480 }}"
                   onclick="toggleAmbassadorAudio(this.parentElement.querySelector('.p-ambassador-mute-toggle'), event)"
                 >
@@ -79,10 +79,10 @@
                   playsinline 
                   webkit-playsinline
                   x5-playsinline
-                  autoplay 
+                  autoplay
                   loop 
                   muted 
-                  preload="auto"
+                  preload="metadata"
                   poster="{{ section.settings.featured_poster | img_url: '600x' }}"
                   onclick="toggleAmbassadorAudio(this.parentElement.querySelector('.p-ambassador-mute-toggle'), event)"
                 >
@@ -324,6 +324,8 @@
   cursor: pointer;
   z-index: 4;
   border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 0;
+  outline: none;
   transition: all 0.2s ease;
 }
 

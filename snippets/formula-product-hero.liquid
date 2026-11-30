@@ -203,12 +203,16 @@
               {%- if current_product.media.size > 0 -%}
                 {%- for media in current_product.media -%}
                   <div class="f41-slide {% if forloop.first %}is-active{% endif %}" data-index="{{ forloop.index0 }}" data-media-id="{{ media.id }}">
-                    {{ media | image_url: width: 1000 | image_tag: loading: 'eager', class: 'f41-main-img', alt: media.alt | default: current_product.title }}
+                    {%- if forloop.first -%}
+                      {{ media | image_url: width: 1000 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '400, 600, 800, 1000', sizes: '(max-width: 768px) 100vw, 600px', class: 'f41-main-img', alt: media.alt | default: current_product.title }}
+                    {%- else -%}
+                      {{ media | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '400, 600, 800, 1000', sizes: '(max-width: 768px) 100vw, 600px', class: 'f41-main-img', alt: media.alt | default: current_product.title }}
+                    {%- endif -%}
                   </div>
                 {%- endfor -%}
               {%- elsif current_product.featured_image -%}
                 <div class="f41-slide is-active" data-index="0">
-                  {{ current_product.featured_image | image_url: width: 1000 | image_tag: loading: 'eager', class: 'f41-main-img', alt: current_product.title }}
+                  {{ current_product.featured_image | image_url: width: 1000 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '400, 600, 800, 1000', sizes: '(max-width: 768px) 100vw, 600px', class: 'f41-main-img', alt: current_product.title }}
                 </div>
               {%- else -%}
                 <div class="f41-slide is-active" data-index="0">
@@ -3188,13 +3192,11 @@
         });
 
         observer.observe(actionsBlock);
+      } else {
+        window.addEventListener('scroll', updateVisibility, { passive: true });
+        window.addEventListener('resize', updateVisibility, { passive: true });
+        updateVisibility();
       }
-
-      window.addEventListener('scroll', updateVisibility, { passive: true });
-      window.addEventListener('resize', updateVisibility, { passive: true });
-
-      // Check immediately
-      updateVisibility();
     }
 
     // Coupon Apply

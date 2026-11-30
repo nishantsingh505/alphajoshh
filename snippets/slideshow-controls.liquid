@@ -163,10 +163,11 @@
           <span ref="current">1</span><span class="slash">/</span>{{ item_count -}}
         </div>
       {% when 'dots', 'numbers' %}
-        <ol class="slideshow-controls__{{ style }}">
+        <ol class="slideshow-controls__{{ style }}" role="tablist">
           {% for i in (1..item_count) %}
-            <li>
+            <li role="presentation">
               <button
+                role="tab"
                 class="slideshow-control button button-unstyled"
                 style="animation-timeline: --slide-{{ forloop.index }}"
                 aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: forloop.length }}"
@@ -174,6 +175,8 @@
                 ref="dots[]"
                 {% if forloop.first %}
                   aria-selected="true"
+                {% else %}
+                  aria-selected="false"
                 {% endif %}
               >
                 {{ forloop.index }}

@@ -1,46 +1,68 @@
 {%- comment -%}
-  Renders the 480p MP4 <source> element (or smallest available MP4 fallback) for a Shopify video object.
+  Renders the most optimized, lowest-bandwidth MP4 <source> element for reels and cards.
+  Prioritizes: 360p / 480p -> 720p -> smallest available MP4.
+  Prevents massive 1080p 7.2Mbps files (29MB+) from being served on mobile.
 
   @param {object} video - Shopify video object with `.sources`.
 {%- endcomment -%}
 {% liquid
-  assign best_480_source = nil
-  assign best_480_size = 0
-  assign smallest_mp4_source = nil
-  assign smallest_mp4_size = 99999
+  assign source_360 = nil
+  assign source_480 = nil
+  assign source_720 = nil
+  assign source_other_mp4 = nil
+  assign source_1080 = nil
 
   for source in video.sources
     if source.mime_type == 'video/mp4' or source.format == 'mp4'
-      if source.width < source.height
-        assign short_side = source.width
-      else
-        assign short_side = source.height
+      assign url_lower = source.url | downcase
+      assign w = source.width | default: 0 | plus: 0
+      assign h = source.height | default: 0 | plus: 0
+
+      assign min_dim = 0
+      if w > 0 and h > 0
+        if w < h
+          assign min_dim = w
+        else
+          assign min_dim = h
+        endif
+      elsif h > 0
+        assign min_dim = h
+      elsif w > 0
+        assign min_dim = w
       endif
 
-      if short_side > 0
-        if short_side <= 500 and short_side > best_480_size
-          assign best_480_source = source
-          assign best_480_size = short_side
-        endif
-
-        if short_side < smallest_mp4_size
-          assign smallest_mp4_source = source
-          assign smallest_mp4_size = short_side
+      if url_lower contains '360p' or min_dim == 360 or min_dim <= 400 and min_dim > 0
+        assign source_360 = source
+      elsif url_lower contains '480p' or min_dim == 480 or min_dim <= 540 and min_dim > 0
+        assign source_480 = source
+      elsif url_lower contains '720p' or min_dim == 720 or min_dim <= 750 and min_dim > 0
+        assign source_720 = source
+      elsif url_lower contains '1080p'
+        assign source_1080 = source
+      else
+        if source_other_mp4 == nil
+          assign source_other_mp4 = source
         endif
       endif
     endif
   endfor
 
-  if best_480_source != blank
-    assign selected_source = best_480_source
-  else
-    assign selected_source = smallest_mp4_source
+  assign selected_source = nil
+  if source_480 != blank
+    assign selected_source = source_480
+  elsif source_360 != blank
+    assign selected_source = source_360
+  elsif source_720 != blank
+    assign selected_source = source_720
+  elsif source_other_mp4 != blank
+    assign selected_source = source_other_mp4
+  elsif source_1080 != blank
+    assign selected_source = source_1080
   endif
 %}
 {%- if selected_source != blank -%}
-  <source src="{{ selected_source.url }}" type="{{ selected_source.mime_type }}">
-{%- else -%}
-  {%- for source in video.sources -%}
-    <source src="{{ source.url }}" type="{{ source.mime_type }}">
-  {%- endfor -%}
+  <source src="{{ selected_source.url }}" type="{{ selected_source.mime_type | default: 'video/mp4' }}">
+{%- elsif video.sources.size > 0 -%}
+  {%- assign last_source = video.sources | last -%}
+  <source src="{{ last_source.url }}" type="{{ last_source.mime_type | default: 'video/mp4' }}">
 {%- endif -%}

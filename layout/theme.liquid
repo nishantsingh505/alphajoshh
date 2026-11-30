@@ -17,9 +17,7 @@
       >
     {%- endif -%}
 
-    {% comment %} {% render 'sr-checkout' %} {% endcomment %}
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     {{- "https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,300;0,400;0,700;1,400&family=Poppins:wght@400;500;600;700&display=swap" | stylesheet_tag -}}
     <!-- Swiper CSS – loaded async to avoid render-blocking -->
@@ -31,7 +29,6 @@
     <link
       rel="expect"
       href="#MainContent"
-      blocking="render"
       id="view-transition-render-blocker"
     >
 
@@ -47,35 +44,7 @@
     {% endif %}
 
     {{ content_for_header }}
-    {% comment %} <script>
-  function getUserTimezone() {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
-  }
-  function renderButton(showShiprocketCheckout) {
-    let modifiedCSS = "";
-    if (showShiprocketCheckout) {
-      modifiedCSS = `
-        button[name="checkout"]{display:none !important;}
-        .shopify-payment-button__button.shopify-payment-button__button--unbranded{display:none !important;}
-      `;
-    } else {
-      modifiedCSS = `
-        .shiprocket-headless{display:none !important;}
-      `;
-    }
-    const styleElement = document.createElement("style");
-    styleElement.textContent = modifiedCSS;
-    document.head.appendChild(styleElement);
-  }
-  function checkAndSetButtonVisibility() {
-    const indiaTimezones = ["Asia/Kolkata", "Asia/Calcutta"];
-    const userTimezone = getUserTimezone();
-    const isIndia = indiaTimezones.includes(userTimezone);
-    renderButton(isIndia);
-  }
-  checkAndSetButtonVisibility();
-</script> {% endcomment %}
-{{ 'custom.css' | asset_url | stylesheet_tag }}
+    {{ 'custom.css' | asset_url | stylesheet_tag }}
     
 </head>
 
@@ -155,66 +124,55 @@
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
     {% endif %}
-    <!-- Swiper JS – deferred so it doesn't block render -->
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
     <script>
-      /*
       document.addEventListener("DOMContentLoaded", function () {
-        if (!sessionStorage.getItem("popupShown")) {
+        const popup = document.getElementById("homePopup");
+        if (popup) {
           setTimeout(function () {
-            const popup = document.getElementById("homePopup");
-            if (popup) popup.style.display = "block";
-            sessionStorage.setItem("popupShown", "yes");
+            popup.style.display = "block";
           }, 2000);
+
+          document.addEventListener("click", function (e) {
+            if (
+              e.target.classList.contains("popup-close") ||
+              e.target.classList.contains("popup-overlay")
+            ) {
+              popup.style.display = "none";
+            }
+          });
         }
 
-        document.addEventListener("click", function (e) {
-          if (e.target.classList.contains("popup-close") || e.target.classList.contains("popup-overlay")) {
-            document.getElementById("homePopup").style.display = "none";
-          }
-        });
-      });
-      */
-      document.addEventListener("DOMContentLoaded", function () {
-
-        setTimeout(function () {
-          const popup = document.getElementById("homePopup");
-          if (popup) popup.style.display = "block";
-        }, 2000);
-
-        document.addEventListener("click", function (e) {
-          if (
-            e.target.classList.contains("popup-close") ||
-            e.target.classList.contains("popup-overlay")
-          ) {
-            document.getElementById("homePopup").style.display = "none";
-          }
-        });
-      });
-    </script>
-    <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      new Swiper(".mobileSlider", {
-        slidesPerView: 1,
-        spaceBetween: 20,
-        loop: true,
-        autoplay: true,
-        pagination: {
-          el: ".swiper-pagination",
-          clickable: true,
-        },
-        breakpoints: {
-          600: {
-            slidesPerView: 2,
-            spaceBetween: 20
-          },
-          767: {
-            slidesPerView: 3,
-            spaceBetween: 20
-          }
+        // Load Swiper only when .mobileSlider exists on the page
+        const mobileSliderEl = document.querySelector(".mobileSlider");
+        if (mobileSliderEl) {
+          const swiperScript = document.createElement("script");
+          swiperScript.src = "https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js";
+          swiperScript.defer = true;
+          swiperScript.onload = function () {
+            new Swiper(".mobileSlider", {
+              slidesPerView: 1,
+              spaceBetween: 20,
+              loop: true,
+              autoplay: true,
+              pagination: {
+                el: ".swiper-pagination",
+                clickable: true,
+              },
+              breakpoints: {
+                600: {
+                  slidesPerView: 2,
+                  spaceBetween: 20
+                },
+                767: {
+                  slidesPerView: 3,
+                  spaceBetween: 20
+                }
+              }
+            });
+          };
+          document.body.appendChild(swiperScript);
         }
       });
-    });
     </script>
   </body>
 </html>
